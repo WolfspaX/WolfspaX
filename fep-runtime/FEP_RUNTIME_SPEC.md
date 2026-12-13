@@ -1,9 +1,9 @@
 # FEP Runtime — Technical Specification
 
-**Version:** 0.4.0  
+**Version:** 0.5.0 (design-only)  
 **Protocol baseline:** FEP/1.1 (Notion canonical)  
-**Status:** v0.4.0 QA corpus and adversarial policy tests; live-agent conformance not regression-verified  
-**Repository branch:** `fep-runtime-v0.4.0-qa-corpus`
+**Status:** v0.5.0 persistence/recovery design only; executable runtime remains v0.4.0 and live-agent conformance is not regression-verified  
+**Repository branch:** `fep-runtime-v0.5.0-persistence-design`
 
 ## Goal
 Turn selected FEP rules into deterministic, testable software gates rather than relying exclusively on prompt instructions.
@@ -61,7 +61,7 @@ ASK handles a missing consequential input. BLOCKED is terminal when authorizatio
 - 0.2.0: exact-scope action authorization and generic authorized-execution callback boundary.
 - 0.3.0: in-memory mock adapter for read/write/destructive/simulated-external operations.
 - 0.4.0: typed QA-FEP-001…010 corpus, evidence/status separation, and adversarial authorization matrix; live behavioral tests remain separate.
-- 0.5.0: persistence and recovery design with threat model and acceptance tests; no persistent store until the design is reviewed.
+- 0.5.0: [design-only local persistence/recovery proposal](./PERSISTENCE_RECOVERY_DESIGN.md), including threat model, event/snapshot model, crash recovery, privacy constraints, and acceptance tests; no persistent store until design review and open decisions are resolved.
 - 0.6.0: optional local CLI for Termux/Debian, only after environment preflight.
 - 1.0.0: only after acceptance, security review, persistence/recovery tests, and integration tests.
 
@@ -78,3 +78,10 @@ A controller can enforce its own code paths. It cannot guarantee that an externa
 - No real network, filesystem, Notion, GitHub, or Android operations are performed by the mock adapter.
 
 **Acceptance boundary:** v0.4.0 passes only if the CI typecheck and full test suite pass. This does not mean the ten behavioral QA cases pass. QA-FEP-005 remains the historical read-back PASS; QA-FEP-003, QA-FEP-004, and QA-FEP-007 have controlled observed live PASS results. QA-FEP-001…002, QA-FEP-006, and QA-FEP-008…010 remain NOT_TESTED until separately observed.
+
+
+## v0.5.0 design-only phase
+
+The current branch adds [PERSISTENCE_RECOVERY_DESIGN.md](./PERSISTENCE_RECOVERY_DESIGN.md). It proposes a local JSONL append-only event log plus atomic snapshots, with strict no-replay rules for external side effects. It defines a threat model, privacy/data-minimization constraints, recovery behavior, and 15 acceptance tests.
+
+**No persistence code was added.** Target path, retention, encryption, snapshot cadence, single-writer policy, and Android/Termux filesystem guarantees remain unresolved. The design is not implementation approval. Do not add a storage dependency or write persistent runtime state until these decisions and acceptance tests are reviewed.
