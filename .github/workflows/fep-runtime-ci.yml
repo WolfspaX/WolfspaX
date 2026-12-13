@@ -2,7 +2,7 @@ name: FEP Runtime CI
 
 on:
   push:
-    branches: [fep-runtime-v0.1.0, fep-runtime-v0.2.0-policy-gates]
+    branches: [fep-runtime-v0.1.0, fep-runtime-v0.2.0-policy-gates, fep-runtime-v0.3.0-mock-adapter]
     paths:
       - "fep-runtime/**"
       - ".github/workflows/fep-runtime-ci.yml"

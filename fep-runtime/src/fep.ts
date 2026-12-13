@@ -58,6 +58,9 @@ export function authorizeAction(task: TaskManifest, action: ActionRequest): Acti
   if (task.exclusions.includes(target)) {
     return { allowed: false, reason: "Action target is explicitly excluded." };
   }
+  if (action.target !== target) {
+    return { allowed: false, reason: "Action target must not contain surrounding whitespace." };
+  }
   if (!task.scope.includes(target)) {
     return { allowed: false, reason: "Action target is outside the locked scope." };
   }

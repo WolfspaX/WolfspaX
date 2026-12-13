@@ -62,6 +62,14 @@ describe("FEP action authorization", () => {
       .toMatchObject({ allowed: false, reason: "Action target is explicitly excluded." });
   });
 
+  it("rejects non-canonical targets instead of authorizing a trimmed alias", () => {
+    expect(authorizeAction(scoped(), { target: " project/file.ts ", kind: "write" }))
+      .toMatchObject({
+        allowed: false,
+        reason: "Action target must not contain surrounding whitespace."
+      });
+  });
+
   it("rejects writes when write authorization is absent", () => {
     const task = scoped({ authorization: { read: true, write: false, destructive: false, externalSideEffects: false } });
     expect(authorizeAction(task, { target: "project/file.ts", kind: "write" }))
