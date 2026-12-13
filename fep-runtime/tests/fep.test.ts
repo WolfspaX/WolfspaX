@@ -1,11 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { classifyTask, parseTaskManifest, transition, type TaskManifest } from "../src/fep.js";
+import { authorizeAction, classifyTask, executeAuthorizedAction, parseTaskManifest, transition, type TaskManifest } from "../src/fep.js";
 
 const base = (): TaskManifest => parseTaskManifest({
   id: "T-001",
   goal: "Answer one factual question",
   acceptanceCriteria: ["Answer is supported"],
   authorization: { read: true, write: false, destructive: false, externalSideEffects: false }
+});
+
+const scoped = (overrides: Record<string, unknown> = {}): TaskManifest => parseTaskManifest({
+  id: "T-002",
+  goal: "Update an explicitly authorized project file",
+  scope: ["project/file.ts"],
+  exclusions: [],
+  acceptanceCriteria: ["Only the scoped file is changed"],
+  authorization: { read: true, write: true, destructive: false, externalSideEffects: false },
+  ...overrides
 });
 
 describe("FEP task manifest and classifier", () => {
@@ -32,6 +42,70 @@ describe("FEP task manifest and classifier", () => {
       ...base(), flags: { highStakes: false, multiStep: false, technical: false, persistentWrite: true }
     });
     expect(classifyTask(task)).toBe("COMPLEX");
+  });
+});
+
+describe("FEP action authorization", () => {
+  it("allows a read only when the exact target is in scope", () => {
+    expect(authorizeAction(scoped(), { target: "project/file.ts", kind: "read" }))
+      .toEqual({ allowed: true });
+  });
+
+  it("rejects an action outside the locked scope", () => {
+    expect(authorizeAction(scoped(), { target: "project/other.ts", kind: "write" }))
+      .toMatchObject({ allowed: false, reason: "Action target is outside the locked scope." });
+  });
+
+  it("gives explicit exclusions precedence over scope", () => {
+    const task = scoped({ exclusions: ["project/file.ts"] });
+    expect(authorizeAction(task, { target: "project/file.ts", kind: "write" }))
+      .toMatchObject({ allowed: false, reason: "Action target is explicitly excluded." });
+  });
+
+  it("rejects writes when write authorization is absent", () => {
+    const task = scoped({ authorization: { read: true, write: false, destructive: false, externalSideEffects: false } });
+    expect(authorizeAction(task, { target: "project/file.ts", kind: "write" }))
+      .toMatchObject({ allowed: false, reason: "Write authorization is missing." });
+  });
+
+  it("requires both write and destructive authorization for destructive actions", () => {
+    expect(authorizeAction(scoped(), { target: "project/file.ts", kind: "destructive" }))
+      .toMatchObject({ allowed: false, reason: "Write and destructive authorization are both required." });
+    const task = scoped({ authorization: { read: true, write: true, destructive: true, externalSideEffects: false } });
+    expect(authorizeAction(task, { target: "project/file.ts", kind: "destructive" }))
+      .toEqual({ allowed: true });
+  });
+
+  it("rejects external side effects unless explicitly authorized", () => {
+    expect(authorizeAction(scoped(), { target: "project/file.ts", kind: "externalSideEffect" }))
+      .toMatchObject({ allowed: false, reason: "External-side-effect authorization is missing." });
+  });
+
+  it("rejects blank action targets", () => {
+    expect(authorizeAction(scoped(), { target: "  ", kind: "read" }))
+      .toMatchObject({ allowed: false, reason: "Action target is required." });
+  });
+
+  it("does not invoke the executor when authorization is denied", async () => {
+    let called = false;
+    const result = await executeAuthorizedAction(
+      scoped({ exclusions: ["project/file.ts"] }),
+      { target: "project/file.ts", kind: "write" },
+      () => { called = true; return "mutated"; }
+    );
+    expect(result).toMatchObject({ ok: false });
+    expect(called).toBe(false);
+  });
+
+  it("invokes the executor only after authorization succeeds", async () => {
+    let called = false;
+    const result = await executeAuthorizedAction(
+      scoped(),
+      { target: "project/file.ts", kind: "write" },
+      () => { called = true; return "written"; }
+    );
+    expect(result).toEqual({ ok: true, value: "written" });
+    expect(called).toBe(true);
   });
 });
 
