@@ -70,8 +70,11 @@ export class MockToolAdapter {
     );
   }
 
-  /** Test-harness observation only; this does not execute an action. */
-  getRecordedExternalEffectCount(): number {
-    return this.externalEvents.length;
+  readExternalEffectCount(target: string): Promise<ActionExecutionResult<number>> {
+    return executeAuthorizedAction(
+      this.task,
+      { target, kind: "read" },
+      () => this.externalEvents.filter(event => event.target === target).length
+    );
   }
 }
