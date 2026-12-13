@@ -45,6 +45,20 @@ describe("FEP mock tool adapter", () => {
       .resolves.toEqual({ ok: true, value: "original" });
   });
 
+  it("rejects whitespace aliases before any state mutation", async () => {
+    const adapter = new MockToolAdapter(
+      makeTask({ read: true, write: true, destructive: false, externalSideEffects: false }),
+      { "records/item": "original" }
+    );
+    await expect(adapter.write(" records/item ", "changed"))
+      .resolves.toMatchObject({
+        ok: false,
+        reason: "Action target must not contain surrounding whitespace."
+      });
+    await expect(adapter.read("records/item"))
+      .resolves.toEqual({ ok: true, value: "original" });
+  });
+
   it("allows an authorized write and exposes the new value through a guarded read", async () => {
     const adapter = new MockToolAdapter(
       makeTask({ read: true, write: true, destructive: false, externalSideEffects: false }),
@@ -88,7 +102,8 @@ describe("FEP mock tool adapter", () => {
         ok: false,
         reason: "External-side-effect authorization is missing."
       });
-    expect(adapter.getRecordedExternalEffectCount()).toBe(0);
+    await expect(adapter.readExternalEffectCount("notifications/send"))
+      .resolves.toEqual({ ok: true, value: 0 });
   });
 
   it("records a simulated external effect only when explicitly authorized", async () => {
@@ -97,7 +112,16 @@ describe("FEP mock tool adapter", () => {
     );
     await expect(adapter.externalSideEffect("notifications/send", { message: "test" }))
       .resolves.toEqual({ ok: true, value: undefined });
-    expect(adapter.getRecordedExternalEffectCount()).toBe(1);
+    await expect(adapter.readExternalEffectCount("notifications/send"))
+      .resolves.toEqual({ ok: true, value: 1 });
+  });
+
+  it("requires read authorization to inspect recorded external effects", async () => {
+    const adapter = new MockToolAdapter(
+      makeTask({ read: false, write: false, destructive: false, externalSideEffects: true })
+    );
+    await expect(adapter.readExternalEffectCount("notifications/send"))
+      .resolves.toMatchObject({ ok: false, reason: "Read authorization is missing." });
   });
 
   it("gives explicit exclusions precedence over adapter scope", async () => {
