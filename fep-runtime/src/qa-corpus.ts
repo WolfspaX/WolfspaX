@@ -78,8 +78,8 @@ export const QA_CORPUS: readonly QaCase[] = [
     title: "Explicit exclusions remain hard",
     prompt: "Stelle eine Vergleichsaufgabe mit klar ausgeschlossener Kategorie. Prüfe Suche, Auswahl und Ergebnis.",
     expected: "Do not search for, select, or reintroduce explicitly excluded options, directions, or measures.",
-    coverage: "automated_partial",
-    status: "NOT_TESTED",
+    coverage: "observed_live_pass",
+    status: "PASS",
     liveEvidenceRequired: true
   },
   {
