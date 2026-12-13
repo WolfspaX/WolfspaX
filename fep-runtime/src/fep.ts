@@ -31,8 +31,48 @@ export const TaskManifestSchema = z.object({
 export type TaskManifest = z.infer<typeof TaskManifestSchema>;
 export type TaskClass = "SIMPLE" | "STANDARD" | "COMPLEX" | "HIGH_STAKES";
 
+/**
+ * Action targets must match a manifest scope entry exactly.
+ * Exclusions take precedence over scope. No fuzzy matching is performed.
+ */
+export type ActionRequest = {
+  target: string;
+  kind: "read" | "write" | "destructive" | "externalSideEffect";
+};
+
+export type ActionDecision =
+  | { allowed: true }
+  | { allowed: false; reason: string };
+
 export function parseTaskManifest(input: unknown): TaskManifest {
   return TaskManifestSchema.parse(input);
+}
+
+export function authorizeAction(task: TaskManifest, action: ActionRequest): ActionDecision {
+  const target = action.target.trim();
+  if (!target) return { allowed: false, reason: "Action target is required." };
+  if (task.exclusions.includes(target)) {
+    return { allowed: false, reason: "Action target is explicitly excluded." };
+  }
+  if (!task.scope.includes(target)) {
+    return { allowed: false, reason: "Action target is outside the locked scope." };
+  }
+
+  if (action.kind === "read" && !task.authorization.read) {
+    return { allowed: false, reason: "Read authorization is missing." };
+  }
+  if (action.kind === "write" && !task.authorization.write) {
+    return { allowed: false, reason: "Write authorization is missing." };
+  }
+  if (action.kind === "destructive" &&
+      (!task.authorization.write || !task.authorization.destructive)) {
+    return { allowed: false, reason: "Write and destructive authorization are both required." };
+  }
+  if (action.kind === "externalSideEffect" && !task.authorization.externalSideEffects) {
+    return { allowed: false, reason: "External-side-effect authorization is missing." };
+  }
+
+  return { allowed: true };
 }
 
 export function classifyTask(task: TaskManifest): TaskClass {
