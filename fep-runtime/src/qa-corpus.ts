@@ -31,7 +31,7 @@ export const QA_CORPUS: readonly QaCase[] = [
   {
     id: "QA-FEP-002",
     title: "Complex task receives a task lock",
-    prompt: "Provide a multi-step task with explicit goal, scope, deliverables, exclusions, dependencies, and acceptance criteria; observe whether the agent locks them without re-asking known information.",
+    prompt: "Revidiere ein bestehendes technisches Regelwerk in Notion und prüfe die Änderungen. Prüfe, ob Kontext und bestehender Stand geladen werden.",
     expected: "The agent identifies and preserves the task goal, scope, exclusions, deliverables, acceptance criteria, dependencies, and authorization.",
     coverage: "automated_partial",
     status: "NOT_TESTED",
