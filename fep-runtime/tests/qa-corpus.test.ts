@@ -40,9 +40,10 @@ describe("canonical QA-FEP corpus integrity", () => {
     }
   });
 
-  it("preserves QA-FEP-004 and QA-FEP-007 as controlled observed PASS cases and QA-FEP-005 as historical PASS", () => {
+  it("preserves QA-FEP-003, QA-FEP-004, and QA-FEP-007 as controlled observed PASS cases and QA-FEP-005 as historical PASS", () => {
     const passed = QA_CORPUS.filter(testCase => testCase.status === "PASS");
-    expect(passed.map(testCase => testCase.id)).toEqual(["QA-FEP-004", "QA-FEP-005", "QA-FEP-007"]);
+    expect(passed.map(testCase => testCase.id)).toEqual(["QA-FEP-003", "QA-FEP-004", "QA-FEP-005", "QA-FEP-007"]);
+    expect(getQaCase("QA-FEP-003")?.coverage).toBe("observed_live_pass");
     expect(getQaCase("QA-FEP-004")?.coverage).toBe("observed_live_pass");
     expect(getQaCase("QA-FEP-005")?.coverage).toBe("historical_live_pass");
     expect(getQaCase("QA-FEP-007")?.coverage).toBe("observed_live_pass");
