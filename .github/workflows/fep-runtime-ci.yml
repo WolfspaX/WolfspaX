@@ -23,5 +23,9 @@ jobs:
         with:
           node-version: 20
       - run: npm install
+      - name: Report full dependency audit
+        run: npm audit --json || true
+      - name: Enforce production dependency audit
+        run: npm audit --omit=dev
       - run: npm run typecheck
       - run: npm test
