@@ -19,13 +19,13 @@ export const TaskManifestSchema = z.object({
     verified: z.array(z.string()).default([]),
     assumed: z.array(z.string()).default([]),
     missing: z.array(z.string()).default([])
-  }).default({}),
+  }).default({ verified: [], assumed: [], missing: [] }),
   flags: z.object({
     highStakes: z.boolean().default(false),
     multiStep: z.boolean().default(false),
     technical: z.boolean().default(false),
     persistentWrite: z.boolean().default(false)
-  }).default({})
+  }).default({ highStakes: false, multiStep: false, technical: false, persistentWrite: false })
 });
 
 export type TaskManifest = z.infer<typeof TaskManifestSchema>;
