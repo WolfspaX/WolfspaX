@@ -58,10 +58,11 @@ ASK handles a missing consequential input. BLOCKED is terminal when authorizatio
 
 ## Roadmap
 - 0.1.0: typed manifest, classifier, guarded state machine, unit tests.
-- 0.2.0: append-only execution event log and session persistence design.
-- 0.3.0: policy adapter interface and mock tool authorization.
+- 0.2.0: exact-scope action authorization and generic authorized-execution callback boundary.
+- 0.3.0: in-memory mock adapter for read/write/destructive/simulated-external operations.
 - 0.4.0: typed QA-FEP-001…010 corpus, evidence/status separation, and adversarial authorization matrix; live behavioral tests remain separate.
-- 0.5.0: optional local CLI for Termux/Debian, only after environment preflight.
+- 0.5.0: persistence and recovery design with threat model and acceptance tests; no persistent store until the design is reviewed.
+- 0.6.0: optional local CLI for Termux/Debian, only after environment preflight.
 - 1.0.0: only after acceptance, security review, persistence/recovery tests, and integration tests.
 
 ## Known limitation
