@@ -4,7 +4,7 @@ A small, testable TypeScript reference implementation of the FEP/1 operating con
 
 ## Status
 
-**v0.4.0 — QA corpus and adversarial policy tests; not production-ready and not connected to ChatGPT's internal runtime.** The library validates task manifests, classifies task complexity, enforces explicit state-transition and action-authorization guards, and provides an in-memory-only mock adapter. It also maintains a typed copy of QA-FEP-001…010 so code coverage cannot be confused with observed live-agent behavior.
+**v0.5.0 design-only phase — local persistence/recovery proposal atop the v0.4.0 runtime; runtime package remains 0.4.0.** No persistence code has been implemented. The project is not production-ready and is not connected to ChatGPT's internal runtime. The library validates task manifests, classifies task complexity, enforces explicit state-transition and action-authorization guards, and provides an in-memory-only mock adapter. It also maintains a typed copy of QA-FEP-001…010 so code coverage cannot be confused with observed live-agent behavior.
 
 ## Requirements
 
@@ -29,6 +29,7 @@ npm run typecheck
 - `tests/mock-adapter.test.ts`: mock adapter authorization tests.
 - `tests/qa-corpus.test.ts`: QA corpus integrity and adversarial policy matrix.
 - `FEP_RUNTIME_SPEC.md`: scope, invariants, evidence model, and roadmap.
+- `PERSISTENCE_RECOVERY_DESIGN.md`: design-only local JSONL/snapshot persistence and recovery proposal; not approved for implementation.
 
 ## QA evidence rule
 
