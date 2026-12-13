@@ -44,6 +44,10 @@ export type ActionDecision =
   | { allowed: true }
   | { allowed: false; reason: string };
 
+export type ActionExecutionResult<T> =
+  | { ok: true; value: T }
+  | { ok: false; reason: string };
+
 export function parseTaskManifest(input: unknown): TaskManifest {
   return TaskManifestSchema.parse(input);
 }
@@ -73,6 +77,21 @@ export function authorizeAction(task: TaskManifest, action: ActionRequest): Acti
   }
 
   return { allowed: true };
+}
+
+/**
+ * Adapter entry point: the executor is never invoked unless policy authorization passes.
+ * Adapter implementations should route every real side effect through this function.
+ * Executor errors propagate; they are not converted into successful results.
+ */
+export async function executeAuthorizedAction<T>(
+  task: TaskManifest,
+  action: ActionRequest,
+  execute: () => T | Promise<T>
+): Promise<ActionExecutionResult<T>> {
+  const decision = authorizeAction(task, action);
+  if (!decision.allowed) return { ok: false, reason: decision.reason };
+  return { ok: true, value: await execute() };
 }
 
 export function classifyTask(task: TaskManifest): TaskClass {
