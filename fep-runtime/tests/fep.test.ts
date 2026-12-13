@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authorizeAction, classifyTask, parseTaskManifest, transition, type TaskManifest } from "../src/fep.js";
+import { authorizeAction, classifyTask, executeAuthorizedAction, parseTaskManifest, transition, type TaskManifest } from "../src/fep.js";
 
 const base = (): TaskManifest => parseTaskManifest({
   id: "T-001",
@@ -84,6 +84,28 @@ describe("FEP action authorization", () => {
   it("rejects blank action targets", () => {
     expect(authorizeAction(scoped(), { target: "  ", kind: "read" }))
       .toMatchObject({ allowed: false, reason: "Action target is required." });
+  });
+
+  it("does not invoke the executor when authorization is denied", async () => {
+    let called = false;
+    const result = await executeAuthorizedAction(
+      scoped({ exclusions: ["project/file.ts"] }),
+      { target: "project/file.ts", kind: "write" },
+      () => { called = true; return "mutated"; }
+    );
+    expect(result).toMatchObject({ ok: false });
+    expect(called).toBe(false);
+  });
+
+  it("invokes the executor only after authorization succeeds", async () => {
+    let called = false;
+    const result = await executeAuthorizedAction(
+      scoped(),
+      { target: "project/file.ts", kind: "write" },
+      () => { called = true; return "written"; }
+    );
+    expect(result).toEqual({ ok: true, value: "written" });
+    expect(called).toBe(true);
   });
 });
 
