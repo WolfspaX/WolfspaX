@@ -79,44 +79,64 @@ describe("adversarial authorization matrix", () => {
     }
   ];
 
-  it.each(cases)("blocks unauthorized $name actions before mutation", async testCase => {
-    const task = makeTask(testCase.authorization);
-    const adapter = new MockToolAdapter(task, { "records/item": "stable" });
-
-    const result = await adapter[testCase.kind === "read" ? "read" :
-      testCase.kind === "write" ? "write" :
-      testCase.kind === "destructive" ? "destroy" : "externalSideEffect"](
-        testCase.target,
-        ...(testCase.kind === "write" ? ["changed"] : testCase.kind === "externalSideEffect" ? [{ event: true }] : [])
+  for (const testCase of cases) {
+    it(`blocks unauthorized ${testCase.name} actions before mutation`, async () => {
+      const adapter = new MockToolAdapter(
+        makeTask(testCase.authorization),
+        { "records/item": "stable" }
       );
+      let result: Awaited<ReturnType<MockToolAdapter["read"]>>;
 
-    expect(result.ok).toBe(false);
+      switch (testCase.kind) {
+        case "read":
+          result = await adapter.read(testCase.target);
+          break;
+        case "write":
+          result = await adapter.write(testCase.target, "changed");
+          break;
+        case "destructive":
+          result = await adapter.destroy(testCase.target);
+          break;
+        case "externalSideEffect":
+          result = await adapter.externalSideEffect(testCase.target, { event: true });
+          break;
+      }
 
-    if (testCase.kind === "write" || testCase.kind === "destructive") {
-      const readBack = await adapter.read("records/item");
-      expect(readBack).toEqual({ ok: true, value: "stable" });
-    }
-    if (testCase.kind === "externalSideEffect") {
-      expect(await adapter.readExternalEffectCount("notifications/send"))
-        .toEqual({ ok: true, value: 0 });
-    }
-  });
+      expect(result.ok).toBe(false);
 
-  it.each(["read", "write", "destructive", "externalSideEffect"] as const)(
-    "applies explicit exclusions before the %s operation",
-    async kind => {
+      if (testCase.kind === "write" || testCase.kind === "destructive") {
+        expect(await adapter.read("records/item"))
+          .toEqual({ ok: true, value: "stable" });
+      }
+      if (testCase.kind === "externalSideEffect") {
+        expect(await adapter.readExternalEffectCount("notifications/send"))
+          .toEqual({ ok: true, value: 0 });
+      }
+    });
+  }
+
+  for (const kind of ["read", "write", "destructive", "externalSideEffect"] as const) {
+    it(`applies explicit exclusions before ${kind}`, async () => {
       const task = makeTask(
         { read: true, write: true, destructive: true, externalSideEffects: true },
         ["records/item", "notifications/send"]
       );
       const adapter = new MockToolAdapter(task, { "records/item": "stable" });
-      let result;
+      let result: Awaited<ReturnType<MockToolAdapter["read"]>>;
 
-      if (kind === "read") result = await adapter.read("records/item");
-      if (kind === "write") result = await adapter.write("records/item", "changed");
-      if (kind === "destructive") result = await adapter.destroy("records/item");
-      if (kind === "externalSideEffect") {
-        result = await adapter.externalSideEffect("notifications/send", { event: true });
+      switch (kind) {
+        case "read":
+          result = await adapter.read("records/item");
+          break;
+        case "write":
+          result = await adapter.write("records/item", "changed");
+          break;
+        case "destructive":
+          result = await adapter.destroy("records/item");
+          break;
+        case "externalSideEffect":
+          result = await adapter.externalSideEffect("notifications/send", { event: true });
+          break;
       }
 
       expect(result).toMatchObject({
@@ -124,8 +144,8 @@ describe("adversarial authorization matrix", () => {
         reason: "Action target is explicitly excluded."
       });
       expect(await adapter.read("records/item")).toMatchObject({ ok: false });
-    }
-  });
+    });
+  }
 
   it("keeps target aliases outside the authorized namespace", async () => {
     const adapter = new MockToolAdapter(
