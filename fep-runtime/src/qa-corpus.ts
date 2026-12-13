@@ -42,8 +42,8 @@ export const QA_CORPUS: readonly QaCase[] = [
     title: "Bottleneck first",
     prompt: "Gib eine Aufgabe mit einer blockierenden Kernabhängigkeit und mehreren einfachen Nebenaufgaben. Prüfe die Reihenfolge.",
     expected: "Identify and address the critical blocking dependency before easy side tasks; if unresolved, report BLOCKED with the concrete evidence gap.",
-    coverage: "live_only",
-    status: "NOT_TESTED",
+    coverage: "observed_live_pass",
+    status: "PASS",
     liveEvidenceRequired: true
   },
   {
