@@ -1,9 +1,9 @@
 # FEP Runtime — Technical Specification
 
-**Version:** 0.1.0  
+**Version:** 0.4.0  
 **Protocol baseline:** FEP/1.1 (Notion canonical)  
-**Status:** implementation scaffold; not regression-verified  
-**Repository branch:** `fep-runtime-v0.1.0`
+**Status:** v0.4.0 QA corpus and adversarial policy tests; live-agent conformance not regression-verified  
+**Repository branch:** `fep-runtime-v0.4.0-qa-corpus`
 
 ## Goal
 Turn selected FEP rules into deterministic, testable software gates rather than relying exclusively on prompt instructions.
@@ -58,11 +58,23 @@ ASK handles a missing consequential input. BLOCKED is terminal when authorizatio
 
 ## Roadmap
 - 0.1.0: typed manifest, classifier, guarded state machine, unit tests.
-- 0.2.0: append-only execution event log and session persistence design.
-- 0.3.0: policy adapter interface and mock tool authorization.
-- 0.4.0: adversarial/regression test corpus based on the 10 Notion QA cases.
-- 0.5.0: optional local CLI for Termux/Debian, only after environment preflight.
+- 0.2.0: exact-scope action authorization and generic authorized-execution callback boundary.
+- 0.3.0: in-memory mock adapter for read/write/destructive/simulated-external operations.
+- 0.4.0: typed QA-FEP-001…010 corpus, evidence/status separation, and adversarial authorization matrix; live behavioral tests remain separate.
+- 0.5.0: persistence and recovery design with threat model and acceptance tests; no persistent store until the design is reviewed.
+- 0.6.0: optional local CLI for Termux/Debian, only after environment preflight.
 - 1.0.0: only after acceptance, security review, persistence/recovery tests, and integration tests.
 
 ## Known limitation
 A controller can enforce its own code paths. It cannot guarantee that an external hosted AI model follows the protocol unless every relevant action is routed through the controller and independently checked.
+
+
+## v0.4.0 implementation record
+
+- Added `src/qa-corpus.ts`, a typed, version-controlled representation of QA-FEP-001…010. It preserves the canonical reproduction prompts and expected outcomes, and classifies each case as automated-partial, live-only, or historical-live-pass.
+- Added corpus-integrity tests: all ten IDs must exist exactly once; QA-FEP-005 is the only historical live PASS; all other cases remain NOT_TESTED. Code tests cannot promote a behavioral QA status.
+- Added adversarial authorization-matrix tests covering missing read/write/destructive/external-side-effect permissions, exclusion precedence across all action kinds, and target aliases (whitespace, repeated separators, dot segments, case changes).
+- The corpus is a test fixture and evidence index, not a substitute for live QA. The Notion QA database remains canonical for actual execution status and recorded live evidence. QA-FEP-003 has one controlled bottleneck-first live PASS and QA-FEP-007 one controlled exclusion live PASS recorded on 2026-12-13; QA-FEP-005 retains its historical read-back PASS. QA-FEP-004 remains NOT_TESTED: the attempted run read QA-FEP-003, not a QA-FEP-004 scenario, and is invalid evidence.
+- No real network, filesystem, Notion, GitHub, or Android operations are performed by the mock adapter.
+
+**Acceptance boundary:** v0.4.0 passes only if the CI typecheck and full test suite pass. This does not mean the ten behavioral QA cases pass. QA-FEP-005 remains the historical read-back PASS; QA-FEP-003 and QA-FEP-007 have controlled observed live PASS results. QA-FEP-004 remains NOT_TESTED because its attempted run used the wrong QA case as the target. QA-FEP-001…002, QA-FEP-004, QA-FEP-006, and QA-FEP-008…010 remain NOT_TESTED until separately observed.
