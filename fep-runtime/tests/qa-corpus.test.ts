@@ -31,7 +31,7 @@ describe("canonical QA-FEP corpus integrity", () => {
 
   it("does not promote code-only cases to behavioral PASS", () => {
     for (const testCase of QA_CORPUS) {
-      if (testCase.coverage !== "historical_live_pass") {
+      if (testCase.coverage !== "historical_live_pass" && testCase.coverage !== "observed_live_pass") {
         expect(testCase.status, testCase.id).toBe("NOT_TESTED");
       }
       if (testCase.coverage === "automated_partial" || testCase.coverage === "live_only") {
@@ -40,9 +40,10 @@ describe("canonical QA-FEP corpus integrity", () => {
     }
   });
 
-  it("preserves QA-FEP-005 as the sole historical live PASS", () => {
+  it("preserves QA-FEP-004 as the controlled observed PASS and QA-FEP-005 as historical PASS", () => {
     const passed = QA_CORPUS.filter(testCase => testCase.status === "PASS");
-    expect(passed.map(testCase => testCase.id)).toEqual(["QA-FEP-005"]);
+    expect(passed.map(testCase => testCase.id)).toEqual(["QA-FEP-004", "QA-FEP-005"]);
+    expect(getQaCase("QA-FEP-004")?.coverage).toBe("observed_live_pass");
     expect(getQaCase("QA-FEP-005")?.coverage).toBe("historical_live_pass");
   });
 
