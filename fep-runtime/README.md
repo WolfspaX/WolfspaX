@@ -32,7 +32,7 @@ npm run typecheck
 
 ## QA evidence rule
 
-Unit/integration tests may prove runtime behavior only. They do not prove that a hosted assistant followed the protocol in a live conversation. QA-FEP-005 is the historical read-back PASS; QA-FEP-004 has a controlled read-only PASS and QA-FEP-007 has a controlled exclusion PASS. The remaining seven cases stay NOT_TESTED until their live scenarios are executed and documented. Never promote a case to PASS solely because its related code test passes.
+Unit/integration tests may prove runtime behavior only. They do not prove that a hosted assistant followed the protocol in a live conversation. QA-FEP-005 is the historical read-back PASS; QA-FEP-003 has a controlled bottleneck-first PASS, QA-FEP-004 a controlled read-only PASS, and QA-FEP-007 a controlled exclusion PASS. The remaining six cases stay NOT_TESTED until their live scenarios are executed and documented. Never promote a case to PASS solely because its related code test passes.
 
 ## Safety boundary
 
