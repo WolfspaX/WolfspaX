@@ -74,7 +74,7 @@ A controller can enforce its own code paths. It cannot guarantee that an externa
 - Added `src/qa-corpus.ts`, a typed, version-controlled representation of QA-FEP-001…010. It preserves the canonical reproduction prompts and expected outcomes, and classifies each case as automated-partial, live-only, or historical-live-pass.
 - Added corpus-integrity tests: all ten IDs must exist exactly once; QA-FEP-005 is the only historical live PASS; all other cases remain NOT_TESTED. Code tests cannot promote a behavioral QA status.
 - Added adversarial authorization-matrix tests covering missing read/write/destructive/external-side-effect permissions, exclusion precedence across all action kinds, and target aliases (whitespace, repeated separators, dot segments, case changes).
-- The corpus is a test fixture and evidence index, not a substitute for live QA. The Notion QA database remains canonical for actual execution status and recorded live evidence.
+- The corpus is a test fixture and evidence index, not a substitute for live QA. The Notion QA database remains canonical for actual execution status and recorded live evidence. QA-FEP-004 has one controlled read-only live PASS recorded on 2026-12-13; QA-FEP-005 retains its historical live PASS.
 - No real network, filesystem, Notion, GitHub, or Android operations are performed by the mock adapter.
 
-**Acceptance boundary:** v0.4.0 passes only if the CI typecheck and full test suite pass. This does not mean the ten behavioral QA cases pass. QA-FEP-005 remains the only historical live PASS; QA-FEP-001…004 and QA-FEP-006…010 remain NOT_TESTED until separately observed.
+**Acceptance boundary:** v0.4.0 passes only if the CI typecheck and full test suite pass. This does not mean the ten behavioral QA cases pass. QA-FEP-005 remains the historical live PASS; QA-FEP-004 has one controlled observed live PASS. QA-FEP-001…003 and QA-FEP-006…010 remain NOT_TESTED until separately observed.
